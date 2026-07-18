@@ -2,21 +2,20 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <!-- আইফোন ও মোবাইলের জুম বন্ধ করার জন্য পারফেক্ট ভিউপোর্ট -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>জামিলুর রান: লাভ রেস</title>
+    <title>জামিলুর এক্সট্রিম: দ্য লাভ রেস</title>
     <style>
         * {
             box-sizing: border-box;
-            -webkit-touch-callout: none; /* আইফোনের লং প্রেস মেনু বন্ধ */
-            -webkit-user-select: none;   /* টেক্সট সিলেক্ট বন্ধ */
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
             user-select: none;
-            touch-action: manipulation;   /* ডাবল ট্যাপ জুম বন্ধ */
+            touch-action: manipulation;
         }
         body {
             margin: 0;
             padding: 0;
-            background: linear-gradient(to bottom, #1a1c29, #0e1017);
+            background: linear-gradient(to bottom, #0f172a, #020617);
             color: white;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
@@ -45,18 +44,17 @@
         .canvas-wrapper {
             position: relative;
             width: 100%;
-            aspect-ratio: 2 / 1; /* ২:১ অনুপাতে রেসপন্সিভ স্ক্রিন */
-            border: 3px solid #32ff7e;
-            border-radius: 8px;
+            aspect-ratio: 2 / 1;
+            border: 3px solid #00f2fe;
+            border-radius: 12px;
             overflow: hidden;
-            background: #2c3e50;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
         }
         canvas {
             width: 100%;
             height: 100%;
             display: block;
         }
-        /* মোবাইল কন্ট্রোল বাটন এরিয়া */
         .mobile-controls {
             display: flex;
             justify-content: space-around;
@@ -66,59 +64,59 @@
             padding: 0 20px;
         }
         .control-btn {
-            background: linear-gradient(135deg, #32ff7e, #2ecc71);
-            color: #111;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            color: #fff;
             border: none;
-            width: 80px;
-            height: 80px;
+            width: 75px;
+            height: 75px;
             border-radius: 50%;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            box-shadow: 0 6px 15px rgba(50, 255, 126, 0.4);
+            box-shadow: 0 6px 15px rgba(0, 242, 254, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            active-background: #27ae60;
         }
         .control-btn:active {
             transform: scale(0.95);
-            background: #27ae60;
-            color: white;
+            background: #4facfe;
         }
         .overlay {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(14, 16, 23, 0.95);
+            background: rgba(15, 23, 42, 0.95);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(5px);
+            backdrop-filter: blur(6px);
             padding: 20px;
             text-align: center;
             z-index: 10;
         }
         .overlay h1 {
-            font-size: 28px;
-            color: #32ff7e;
-            margin: 0 0 10px 0;
+            font-size: 26px;
+            color: #00f2fe;
+            margin: 0 0 12px 0;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
         }
-        .overlay p { color: #a4b0be; font-size: 14px; margin: 0 0 15px 0; max-width: 90%; }
+        .overlay p { color: #cbd5e1; font-size: 15px; margin: 0 0 20px 0; max-width: 90%; line-height: 1.5; }
         .btn-start {
-            background: #32ff7e;
-            color: #111;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: white;
             border: none;
-            padding: 10px 25px;
+            padding: 12px 30px;
             font-size: 16px;
             font-weight: bold;
-            border-radius: 20px;
+            border-radius: 25px;
             cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 242, 254, 0.4);
         }
         .pc-hint {
             margin-top: 10px;
             font-size: 12px;
-            color: #57606f;
+            color: #475569;
         }
     </style>
 </head>
@@ -126,33 +124,35 @@
 
     <div class="game-container">
         <div class="score-ui">
-            <div style="color: #32ff7e;">স্কোর: <span id="scoreVal">0</span></div>
-            <div style="color: #ff4757;">লাইফ: <span id="lifeVal">❤️❤️❤️</span></div>
+            <div style="color: #00f2fe;">দূরত্ব: <span id="scoreVal">0</span> মি.</div>
+            <div style="color: #f43f5e;">লাইফ: <span id="lifeVal">❤️❤️❤️</span></div>
         </div>
 
         <div class="canvas-wrapper">
-            <!-- ক্যানভাসের ইন্টারনাল রেজুলেশন ফিক্সড (৮০০x৪০০), সিএসএস দিয়ে রেসপন্সিভ করা -->
             <canvas id="dinoCanvas" width="800" height="400"></canvas>
 
             <div id="startScreen" class="overlay">
-                <h1 id="screenTitle">মিশন মাওয়া: ডিনো রান</h1>
-                <p id="screenDesc">সিয়াম মাওয়াকে নিয়ে পালাচ্ছে! বাটন চেপে বাধা টপকে সিয়ামের পিছু নিন।</p>
-                <button class="btn-start" onclick="startGame()">গেম শুরু করুন</button>
+                <h1 id="screenTitle">জামিলুর রান: আলটিমেট রেস</h1>
+                <p id="screenDesc">সিয়াম মাওয়াকে নিয়ে পালিয়ে যাচ্ছে! দ্রুত বাটন চেপে বাধা টপকে সিয়ামের পিছু নিন এবং মাওয়াকে উদ্ধার করুন।</p>
+                <button class="btn-start" onclick="startGame()">মিশন শুরু করুন</button>
             </div>
         </div>
     </div>
 
-    <!-- মোবাইলের জন্য টাচ বাটন -->
     <div class="mobile-controls">
         <button class="control-btn" id="duckBtn">DOWN</button>
         <button class="control-btn" id="jumpBtn">UP</button>
     </div>
     
-    <div class="pc-hint">কিবোর্ড কন্ট্রোল: Up Arrow / Space (লাফানো) | Down Arrow (নিচু হওয়া)</div>
+    <div class="pc-hint">কিবোর্ড কন্ট্রোল: Up Arrow / Space (জাম্প) | Down Arrow (নিচু হওয়া)</div>
 
 <script>
     const canvas = document.getElementById("dinoCanvas");
     const ctx = canvas.getContext("2d");
+
+    // জামিলুরের ফেস ইমেজ লোড করা
+    const jamilurFace = new Image();
+    jamilurFace.src = 'jamilur.png'; // গিটহাব বা ফোল্ডারে এই নামে ইমেজটি রাখবেন
 
     let gameActive = false;
     let score = 0;
@@ -161,24 +161,24 @@
     let gravity = 0.6;
     
     let bgX = 0;
-    let clouds = [{x: 200, y: 50, s: 0.5}, {x: 600, y: 80, s: 0.8}];
+    let animFrame = 0;
+    let clouds = [{x: 150, y: 40, s: 0.4}, {x: 550, y: 70, s: 0.7}];
     
     const jamilur = {
-        x: 80,
-        y: 280,
-        width: 40,
-        height: 60,
-        defaultHeight: 60,
+        x: 100,
+        y: 270,
+        width: 30,
+        height: 70,
+        defaultHeight: 70,
         vy: 0,
         isJumping: false,
-        isDucking: false,
-        color: "#3498db"
+        isDucking: false
     };
 
     const runAwayPair = {
-        x: 680,
+        x: 660,
         y: 270,
-        width: 50,
+        width: 30,
         height: 70,
         bobAngle: 0
     };
@@ -186,7 +186,6 @@
     let obstacles = [];
     let obstacleTimer = 0;
 
-    // পিসি কিবোর্ড কন্ট্রোল
     const keys = {};
     window.addEventListener("keydown", e => {
         keys[e.code] = true;
@@ -198,7 +197,6 @@
         keys[e.code] = false;
     });
 
-    // মোবাইল টাচ কন্ট্রোল (আইফোনের জুম বা গ্লিচ রোধে preventDefault সহ)
     const jumpBtn = document.getElementById("jumpBtn");
     const duckBtn = document.getElementById("duckBtn");
 
@@ -209,7 +207,7 @@
 
     duckBtn.addEventListener("touchstart", (e) => {
         e.preventDefault();
-        keys["ArrowDown"] = true; // ডাউন কি অ্যাক্টিভ করা
+        keys["ArrowDown"] = true;
     });
     duckBtn.addEventListener("touchend", (e) => {
         e.preventDefault();
@@ -230,7 +228,7 @@
         lives = 3;
         gameSpeed = 6;
         obstacles = [];
-        jamilur.y = 280;
+        jamilur.y = 270;
         jamilur.vy = 0;
         jamilur.isJumping = false;
         jamilur.isDucking = false;
@@ -241,52 +239,123 @@
     function triggerGameOver() {
         gameActive = false;
         document.getElementById("startScreen").style.display = "flex";
-        document.getElementById("screenTitle").innerText = "গেম ওভার!";
-        document.getElementById("screenTitle").style.color = "#ff4757";
-        document.getElementById("screenDesc").innerText = `সিয়াম মাওয়াকে নিয়ে চলে গেল! আপনার স্কোর: ${score}`;
+        document.getElementById("screenTitle").innerText = "তুমি হেরে গেছো জামিলুর।";
+        document.getElementById("screenTitle").style.color = "#ef4444";
+        document.getElementById("screenDesc").innerHTML = "<strong style='color:#ff7675; font-size:18px;'>সিয়াম মাওকে চুদে দিছি।</strong><br><br>বাধাগুলো অতিক্রম করতে না পারায় সিয়াম মাওয়াকে চিরতরে নিয়ে গেল।";
     }
 
     function drawBackground() {
         let skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        skyGrad.addColorStop(0, "#2c3e50");
-        skyGrad.addColorStop(0.7, "#34495e");
+        skyGrad.addColorStop(0, "#0f172a");
+        skyGrad.addColorStop(0.7, "#1e293b");
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
         clouds.forEach(c => {
-            if(gameActive) c.x -= gameSpeed * 0.2 * c.s;
-            if(c.x < -100) c.x = canvas.width + 50;
+            if(gameActive) c.x -= gameSpeed * 0.15 * c.s;
+            if(c.x < -120) c.x = canvas.width + 50;
             ctx.beginPath();
             ctx.arc(c.x, c.y, 20, 0, Math.PI*2);
-            ctx.arc(c.x+15, c.y-10, 25, 0, Math.PI*2);
-            ctx.arc(c.x+35, c.y, 20, 0, Math.PI*2);
+            ctx.arc(c.x+20, c.y-10, 28, 0, Math.PI*2);
+            ctx.arc(c.x+45, c.y, 22, 0, Math.PI*2);
             ctx.fill();
         });
 
-        ctx.fillStyle = "#1e272e";
-        for (let i = 0; i < canvas.width; i += 120) {
-            let xPos = (i - (bgX * 0.5)) % (canvas.width + 120);
-            if (xPos < -120) xPos += canvas.width + 120;
+        ctx.fillStyle = "#0f172a";
+        for (let i = 0; i < canvas.width + 160; i += 160) {
+            let xPos = (i - (bgX * 0.3)) % (canvas.width + 160);
             ctx.beginPath();
             ctx.moveTo(xPos, 340);
-            ctx.lineTo(xPos + 40, 300);
-            ctx.lineTo(xPos + 80, 340);
+            ctx.lineTo(xPos + 80, 260);
+            ctx.lineTo(xPos + 160, 340);
             ctx.fill();
         }
 
-        ctx.fillStyle = "#27ae60"; 
-        ctx.fillRect(0, 340, canvas.width, 10);
-        ctx.fillStyle = "#7f8c8d"; 
-        ctx.fillRect(0, 350, canvas.width, canvas.height - 350);
+        ctx.fillStyle = "#059669"; 
+        ctx.fillRect(0, 340, canvas.width, 12);
+        ctx.fillStyle = "#1e293b"; 
+        ctx.fillRect(0, 352, canvas.width, canvas.height - 352);
 
         if(gameActive) bgX += gameSpeed;
+    }
+
+    // আপডেটেড মানুষের অবয়ব এবং জামিলুরের জন্য ফেস মাস্কিং ফাংশন
+    function drawHuman(x, y, isDucking, color, name, isRunning, gender = "male", faceImg = null) {
+        ctx.save();
+        
+        let headRadius = 10;
+        let bodyHeight = isDucking ? 15 : 28;
+        let currentY = y;
+
+        let legSwing = isRunning ? Math.sin(animFrame * 0.2) * 12 : 0;
+        let armSwing = isRunning ? Math.sin(animFrame * 0.2) * 10 : 0;
+
+        // ১. মাথা অথবা মুখের ছবি হ্যান্ডলিং
+        if (faceImg && faceImg.complete) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x + 15, currentY + headRadius, headRadius + 2, 0, Math.PI * 2);
+            ctx.clip(); // মুখটি গোল আকৃতিতে কাটার জন্য
+            ctx.drawImage(faceImg, x + 15 - headRadius - 2, currentY, (headRadius + 2) * 2, (headRadius + 2) * 2);
+            ctx.restore();
+        } else {
+            // ছবি লোড না হলে ডিফল্ট কালার মাথা
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x + 15, currentY + headRadius, headRadius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // ২. বডি (ধড়)
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x + 15, currentY + 18);
+        ctx.lineTo(x + 15, currentY + 18 + bodyHeight);
+        ctx.stroke();
+
+        if (gender === "female") {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x + 15, currentY + 22);
+            ctx.lineTo(x + 5, currentY + 45);
+            ctx.lineTo(x + 25, currentY + 45);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // ৩. হাত
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x + 15, currentY + 22);
+        ctx.lineTo(x + 15 - 10, currentY + 32 + armSwing);
+        ctx.moveTo(x + 15, currentY + 22);
+        ctx.lineTo(x + 15 + 10, currentY + 32 - armSwing);
+        ctx.stroke();
+
+        // ৪. পা
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x + 15, currentY + 18 + bodyHeight);
+        ctx.lineTo(x + 10 - (legSwing > 0 ? legSwing : 0), currentY + 70);
+        ctx.moveTo(x + 15, currentY + 18 + bodyHeight);
+        ctx.lineTo(x + 20 + (legSwing < 0 ? legSwing : 0), currentY + 70);
+        ctx.stroke();
+
+        // নাম প্রদর্শন
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(name, x + 15, currentY - 8);
+
+        ctx.restore();
     }
 
     function updatePlayer() {
         if (keys["ArrowDown"] && !jamilur.isJumping) {
             jamilur.isDucking = true;
-            jamilur.height = jamilur.defaultHeight / 2;
+            jamilur.height = jamilur.defaultHeight / 1.6;
             jamilur.y = 340 - jamilur.height;
         } else {
             jamilur.isDucking = false;
@@ -308,33 +377,27 @@
     }
 
     function drawEntities() {
-        ctx.fillStyle = jamilur.color;
-        ctx.fillRect(jamilur.x, jamilur.y, jamilur.width, jamilur.height);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 12px Arial";
-        ctx.fillText("জামিলুর 🏃‍♂️", jamilur.x - 5, jamilur.y - 8);
+        if(gameActive) animFrame++;
+
+        // জামিলুর ড্র করা (ফেস ইমেজ সহ)
+        drawHuman(jamilur.x, jamilur.y, jamilur.isDucking, "#00f2fe", "জামিলুর 🏃‍♂️", true, "male", jamilurFace);
 
         runAwayPair.bobAngle += 0.15;
-        let pairBob = Math.sin(runAwayPair.bobAngle) * 4;
+        let pairBob = Math.sin(runAwayPair.bobAngle) * 3;
 
-        ctx.fillStyle = "#e74c3c";
-        ctx.fillRect(runAwayPair.x, runAwayPair.y + pairBob, 35, 60);
-        ctx.fillStyle = "#fff";
-        ctx.fillText("সিয়াম 😈", runAwayPair.x - 5, runAwayPair.y + pairBob - 22);
-
-        ctx.fillStyle = "#e84393";
-        ctx.fillRect(runAwayPair.x + 5, runAwayPair.y - 20 + pairBob, 25, 25);
-        ctx.fillStyle = "#fff";
-        ctx.fillText("মাওয়া 👰", runAwayPair.x + 2, runAwayPair.y + pairBob - 5);
+        // সিয়াম
+        drawHuman(runAwayPair.x, runAwayPair.y + pairBob, false, "#ef4444", "সিয়াম 😈", true, "male");
+        // মাওয়া
+        drawHuman(runAwayPair.x + 28, runAwayPair.y + pairBob + 5, false, "#ec4899", "মাওয়া 👰", true, "female");
     }
 
     function handleObstacles() {
         obstacleTimer++;
-        if (obstacleTimer > Math.max(50, 90 - gameSpeed)) {
-            let type = Math.random() > 0.4 ? "TREE" : "BIRD";
-            let obsY = type === "TREE" ? 340 - 50 : 240; 
-            let obsW = type === "TREE" ? 30 : 40;
-            let obsH = type === "TREE" ? 50 : 25;
+        if (obstacleTimer > Math.max(45, 85 - gameSpeed)) {
+            let type = Math.random() > 0.45 ? "BARRIER" : "DRONE";
+            let obsY = type === "BARRIER" ? 340 - 45 : 235; 
+            let obsW = type === "BARRIER" ? 25 : 35;
+            let obsH = type === "BARRIER" ? 45 : 20;
 
             obstacles.push({
                 x: canvas.width + 20,
@@ -342,7 +405,7 @@
                 width: obsW,
                 height: obsH,
                 type: type,
-                color: type === "TREE" ? "#2ecc71" : "#f1c40f"
+                color: type === "BARRIER" ? "#f59e0b" : "#a855f7"
             });
             obstacleTimer = 0;
         }
@@ -351,19 +414,19 @@
             let obs = obstacles[i];
             obs.x -= gameSpeed;
 
-            if(obs.type === "TREE") {
-                ctx.fillStyle = "#8e44ad"; 
-                ctx.fillRect(obs.x + 10, obs.y + 20, 10, 30);
-                ctx.fillStyle = "#27ae60"; 
-                ctx.beginPath();
-                ctx.arc(obs.x + 15, obs.y + 15, 18, 0, Math.PI*2);
-                ctx.fill();
+            if(obs.type === "BARRIER") {
+                ctx.fillStyle = "#1e293b";
+                ctx.fillRect(obs.x + 6, obs.y, 13, obs.height);
+                ctx.fillStyle = obs.color;
+                ctx.fillRect(obs.x, obs.y, obs.width, 10);
+                ctx.fillRect(obs.x, obs.y + obs.height - 10, obs.width, 10);
             } else {
                 ctx.fillStyle = obs.color;
                 ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
-                ctx.fillStyle = "#fff";
-                ctx.font = "9px Arial";
-                ctx.fillText("পাখি 🦅", obs.x, obs.y - 5);
+                ctx.fillStyle = "#ef4444";
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width/2, obs.y + obs.height/2, 4, 0, Math.PI*2);
+                ctx.fill();
             }
 
             if (obs.x < -50) {
@@ -390,8 +453,8 @@
         document.getElementById("scoreVal").innerText = score;
         document.getElementById("lifeVal").innerText = "❤️".repeat(lives);
 
-        if (score % 500 === 0) {
-            gameSpeed += 1;
+        if (score % 400 === 0) {
+            gameSpeed += 0.8;
         }
     }
 
