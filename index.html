@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>জামিলুর রান: লাভ রেস</title>
+    <title>জামিলুর রান: লাভ রেস ডিনো স্টাইল</title>
     <style>
         body {
             margin: 0;
-            background: linear-gradient(135deg, #1e1e2f, #0f0c1b);
+            background: linear-gradient(to bottom, #1a1c29, #0e1017);
             color: white;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -17,409 +17,333 @@
             min-height: 100vh;
             overflow: hidden;
         }
-        .game-wrapper {
+        .game-box {
             position: relative;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+            border-radius: 12px;
             overflow: hidden;
-            border: 4px solid rgba(255, 255, 255, 0.1);
+            border: 3px solid #32ff7e;
         }
         canvas {
             display: block;
-            background: #111;
+            background: #2c3e50;
         }
-        .score-board {
+        .score-ui {
             position: absolute;
-            top: 20px;
+            top: 15px;
             left: 20px;
             right: 20px;
             display: flex;
             justify-content: space-between;
-            font-size: 22px;
+            font-size: 20px;
             font-weight: bold;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
             pointer-events: none;
         }
-        .heart-life { color: #ff4757; }
-        .distance-meter { color: #2ed573; }
         .overlay {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 12, 27, 0.85);
+            background: rgba(14, 16, 23, 0.9);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(8px);
-            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
         }
         .overlay h1 {
-            font-size: 42px;
+            font-size: 38px;
+            color: #32ff7e;
             margin-bottom: 10px;
-            color: #ff4757;
-            text-align: center;
-            text-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+            text-shadow: 0 0 10px rgba(50, 255, 126, 0.5);
         }
-        .overlay p { font-size: 18px; color: #a4b0be; text-align: center; max-width: 80%; margin-bottom: 25px;}
+        .overlay p { color: #a4b0be; margin-bottom: 20px; text-align: center; max-width: 80%; }
         .btn {
-            background: linear-gradient(90deg, #ff4757, #ff6b81);
-            color: white;
+            background: #32ff7e;
+            color: #111;
             border: none;
-            padding: 14px 35px;
-            font-size: 20px;
+            padding: 12px 30px;
+            font-size: 18px;
             font-weight: bold;
-            border-radius: 30px;
+            border-radius: 25px;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
-            transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(50, 255, 126, 0.4);
+            transition: 0.2s;
         }
-        .btn:hover { transform: scale(1.05); }
-        .controls-hint {
-            margin-top: 15px;
-            font-size: 14px;
-            color: #747d8c;
-        }
+        .btn:hover { transform: scale(1.05); background: #2ecc71; color: white;}
     </style>
 </head>
 <body>
 
-    <div class="game-wrapper">
-        <div class="score-board">
-            <div class="distance-meter">দূরত্ব: <span id="distVal">0</span>মি.</div>
-            <div id="levelVal" style="color: #ffa502;">লেভেল: 1</div>
-            <div class="heart-life">লাইফ: <span id="lifeVal">❤️❤️❤️</span></div>
+    <div class="game-box">
+        <div class="score-ui">
+            <div style="color: #32ff7e;">স্কোর: <span id="scoreVal">0</span></div>
+            <div style="color: #ff4757;">লাইফ: <span id="lifeVal">❤️❤️❤️</span></div>
         </div>
 
-        <canvas id="runnerCanvas" width="480" height="720"></canvas>
+        <canvas id="dinoCanvas" width="800" height="400"></canvas>
 
-        <div id="menuOverlay" class="overlay">
-            <h1 id="menuTitle">জামিলুর রান: মিশন মাওয়া</h1>
-            <p id="menuDesc">সিয়াম মাওয়াকে নিয়ে পালিয়ে যাচ্ছে! বাধা এড়িয়ে সিয়ামের পিছু নিন। ৩০০০ মিটার দৌড়ে মাওয়াকে উদ্ধার করুন!</p>
-            <button class="btn" id="startBtn" onclick="startGame()">মিশন শুরু করুন</button>
-            <div class="controls-hint">নিয়ন্ত্রণ: বাম/ডান অ্যারো (লেন বদল) | ওপর অ্যারো (জাম্প) | নিচে অ্যারো (স্লাইড)</div>
+        <div id="startScreen" class="overlay">
+            <h1 id="screenTitle">মিশন মাওয়া: ডিনো রান</h1>
+            <p id="screenDesc">সিয়াম মাওয়াকে কাঁধে তুলে নিয়ে পালাচ্ছে! জামিলুরকে বাঁচিয়ে রাখুন এবং বাধা টপকে সিয়ামের পিছু নিন।</p>
+            <button class="btn" onclick="startGame()">খেলুন</button>
         </div>
     </div>
 
 <script>
-    const canvas = document.getElementById("runnerCanvas");
+    const canvas = document.getElementById("dinoCanvas");
     const ctx = canvas.getContext("2d");
 
-    // গেম ভ্যারিয়েবলস
     let gameActive = false;
     let score = 0;
     let lives = 3;
-    let speed = 8;
-    let maxSpeed = 20;
-    let level = 1;
-    let targetDistance = 3000;
-
-    // লেনের পজিশন (3 Lanes)
-    const lanes = [96, 240, 384]; 
+    let gameSpeed = 6;
+    let gravity = 0.6;
     
-    // প্লেয়ার অবজেক্ট (জামিলুর)
-    const player = {
-        lane: 1, // মাঝের লেনে শুরু
-        x: lanes[1],
-        y: 580,
-        targetX: lanes[1],
-        width: 50,
-        height: 70,
-        jumpY: 0,
+    // ব্যাকগ্রাউন্ড স্ক্রোলিং এলিমেন্ট
+    let bgX = 0;
+    let clouds = [{x: 200, y: 50, s: 0.5}, {x: 600, y: 80, s: 0.8}];
+    
+    // জামিলুর (প্লেয়ার)
+    const jamilur = {
+        x: 80,
+        y: 280,
+        width: 40,
+        height: 60,
+        defaultHeight: 60,
+        vy: 0,
         isJumping: false,
-        jumpArc: 0,
-        isSliding: false,
-        slideTimer: 0
+        isDucking: false,
+        color: "#3498db"
     };
 
-    // সিয়াম ও মাওয়া (সামনে থাকবে ভিজ্যুয়াল এফেক্ট হিসেবে)
-    const boss = {
-        x: 240,
-        y: 180,
-        pulse: 0
+    // সিয়াম ও মাওয়া (সামনে সামনে দৌড়াবে)
+    const runAwayPair = {
+        x: 650,
+        y: 270,
+        width: 50,
+        height: 70,
+        bobAngle: 0
     };
 
     let obstacles = [];
-    let particles = [];
     let obstacleTimer = 0;
 
-    // ইনপুট হ্যান্ডলার
-    window.addEventListener("keydown", (e) => {
-        if (!gameActive) return;
-        if (e.key === "ArrowLeft" && player.lane > 0) {
-            player.lane--;
-            player.targetX = lanes[player.lane];
+    // কিবোর্ড হ্যান্ডলার
+    const keys = {};
+    window.addEventListener("keydown", e => {
+        keys[e.code] = true;
+        if ((e.code === "ArrowUp" || e.code === "Space") && !jamilur.isJumping && !jamilur.isDucking && gameActive) {
+            jamilur.vy = -13; // জাম্প পাওয়ার
+            jamilur.isJumping = true;
         }
-        if (e.key === "ArrowRight" && player.lane < 2) {
-            player.lane++;
-            player.targetX = lanes[player.lane];
-        }
-        if (e.key === "ArrowUp" && !player.isJumping && !player.isSliding) {
-            player.isJumping = true;
-            player.jumpArc = 0;
-        }
-        if (e.key === "ArrowDown" && !player.isJumping && !player.isSliding) {
-            player.isSliding = true;
-            player.slideTimer = 25; // স্লাইডের স্থায়িত্বকাল
-        }
+    });
+    window.addEventListener("keyup", e => {
+        keys[e.code] = false;
     });
 
     function startGame() {
-        document.getElementById("menuOverlay").style.display = "none";
+        document.getElementById("startScreen").style.display = "none";
         gameActive = true;
         score = 0;
         lives = 3;
-        speed = 8;
-        level = 1;
+        gameSpeed = 6;
         obstacles = [];
-        player.lane = 1;
-        player.targetX = lanes[1];
-        player.x = lanes[1];
-        player.jumpY = 0;
-        player.isJumping = false;
-        player.isSliding = false;
-        animate();
+        jamilur.y = 280;
+        jamilur.vy = 0;
+        jamilur.isJumping = false;
+        jamilur.isDucking = false;
+        jamilur.height = jamilur.defaultHeight;
+        loop();
     }
 
-    function gameOver(isWin) {
+    function triggerGameOver() {
         gameActive = false;
-        const overlay = document.getElementById("menuOverlay");
-        const title = document.getElementById("menuTitle");
-        const desc = document.getElementById("menuDesc");
-        const btn = document.getElementById("startBtn");
-
-        overlay.style.display = "flex";
-        if (isWin) {
-            title.innerText = "মিশন সফল! ❤️";
-            title.style.color = "#2ed573";
-            desc.innerText = "জামিলুর সফলভাবে সিয়ামকে ধরে ফেলেছে এবং মাওয়াকে উদ্ধার করেছে! হ্যাপি এন্ডিং!";
-            btn.innerText = "আবার খেলুন";
-        } else {
-            title.innerText = "গেম ওভার!";
-            title.style.color = "#ff4757";
-            desc.innerText = "সিয়াম মাওয়াকে নিয়ে অনেক দূরে চলে গেল! জামিলুর বাধা এড়াতে পারলো না।";
-            btn.innerText = "আবার চেষ্টা করুন";
-        }
+        document.getElementById("startScreen").style.display = "flex";
+        document.getElementById("screenTitle").innerText = "গেম ওভার!";
+        document.getElementById("screenTitle").style.color = "#ff4757";
+        document.getElementById("screenDesc").innerText = `সিয়াম মাওয়াকে নিয়ে চলে গেল! আপনার মোট স্কোর: ${score}`;
     }
 
-    // ব্যাকগ্রাউন্ড থ্রিডি রাস্তা আঁকার লজিক
-    function drawRoad() {
-        // আকাশ ও দিগন্ত
-        let skyGrad = ctx.createLinearGradient(0, 0, 0, 250);
-        skyGrad.addColorStop(0, "#0b0914");
-        skyGrad.addColorStop(1, "#201a30");
+    // সুন্দর ব্যাকগ্রাউন্ড গ্রাফিক্স (আকাশ, মেঘ, পাহাড়, মাটি)
+    function drawBackground() {
+        // ১. আকাশ
+        let skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        skyGrad.addColorStop(0, "#2c3e50");
+        skyGrad.addColorStop(0.7, "#34495e");
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, canvas.width, 250);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // দূর পাহাড়/শহর
-        ctx.fillStyle = "#161224";
-        ctx.beginPath();
-        ctx.moveTo(0, 250);
-        for(let i=0; i<=canvas.width; i+=40) {
-            ctx.lineTo(i, 220 + Math.sin(i)*15);
+        // ২. মেঘ
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        clouds.forEach(c => {
+            if(gameActive) c.x -= gameSpeed * 0.2 * c.s;
+            if(c.x < -100) c.x = canvas.width + 50;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, 20, 0, Math.PI*2);
+            ctx.arc(c.x+15, c.y-10, 25, 0, Math.PI*2);
+            ctx.arc(c.x+35, c.y, 20, 0, Math.PI*2);
+            ctx.fill();
+        });
+
+        // ৩. দূরের গাছ ও ছোট পাহাড়
+        ctx.fillStyle = "#1e272e";
+        for (let i = 0; i < canvas.width; i += 120) {
+            let xPos = (i - (bgX * 0.5)) % (canvas.width + 120);
+            if (xPos < -120) xPos += canvas.width + 120;
+            ctx.beginPath();
+            ctx.moveTo(xPos, 340);
+            ctx.lineTo(xPos + 40, 300);
+            ctx.lineTo(xPos + 80, 340);
+            ctx.fill();
         }
-        ctx.lineTo(canvas.width, 250);
-        ctx.fill();
 
-        // পার্সপেক্টিভ রোড (Temple Run Style 3D Track)
-        ctx.fillStyle = "#2d3436";
-        ctx.beginPath();
-        ctx.moveTo(200, 250); // দিগন্তের শুরু
-        ctx.lineTo(280, 250);
-        ctx.lineTo(canvas.width + 100, canvas.height); // নিচে চওড়া হবে
-        ctx.lineTo(-100, canvas.height);
-        ctx.closePath();
-        ctx.fill();
+        // ৪. রাস্তা/মাটি
+        ctx.fillStyle = "#27ae60"; // সবুজ ঘাস
+        ctx.fillRect(0, 340, canvas.width, 10);
+        ctx.fillStyle = "#7f8c8d"; // নিচের মাটি
+        ctx.fillRect(0, 350, canvas.width, canvas.height - 350);
 
-        // লেনের দাগ সমূহ
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-        ctx.lineWidth = 3;
-        // লেন ১ এর দাগ
-        ctx.beginPath(); ctx.moveTo(226, 250); ctx.lineTo(160, canvas.height); ctx.stroke();
-        // লেন ২ এর দাগ
-        ctx.beginPath(); ctx.moveTo(254, 250); ctx.lineTo(320, canvas.height); ctx.stroke();
+        if(gameActive) bgX += gameSpeed;
     }
 
-    function updateAndDrawEntities() {
-        // ১. প্লেয়ারের স্মুথ সাইড মুভমেন্ট (লেন ট্রানজিশন)
-        player.x += (player.targetX - player.x) * 0.25;
+    function updatePlayer() {
+        // নিচু হওয়ার (Duck) লজিক
+        if (keys["ArrowDown"] && !jamilur.isJumping) {
+            jamilur.isDucking = true;
+            jamilur.height = jamilur.defaultHeight / 2; // উচ্চতা অর্ধেক হবে
+            jamilur.y = 340 - jamilur.height;
+        } else {
+            jamilur.isDucking = false;
+            jamilur.height = jamilur.defaultHeight;
+        }
 
-        // জাম্প লজিক
-        if (player.isJumping) {
-            player.jumpArc += 0.1;
-            player.jumpY = Math.sin(player.jumpArc) * 110; // জাম্প হাইট
-            if (player.jumpArc >= Math.PI) {
-                player.isJumping = false;
-                player.jumpY = 0;
+        // গ্রাভিটি ও জাম্প লজিক
+        if (jamilur.isJumping) {
+            jamilur.vy += gravity;
+            jamilur.y += jamilur.vy;
+
+            // মাটিতে ল্যান্ড করলে
+            if (jamilur.y >= 340 - jamilur.height) {
+                jamilur.y = 340 - jamilur.height;
+                jamilur.isJumping = false;
+                jamilur.vy = 0;
             }
+        } else if (!jamilur.isDucking) {
+            jamilur.y = 340 - jamilur.height;
         }
+    }
 
-        // স্লাইড লজিক
-        let drawHeight = player.height;
-        let drawY = player.y - player.jumpY;
-        if (player.isSliding) {
-            player.slideTimer--;
-            drawHeight = player.height / 2; // উচ্চতা অর্ধেক হয়ে যাবে
-            drawY = player.y + (player.height / 2);
-            if (player.slideTimer <= 0) player.isSliding = false;
-        }
-
-        // জামিলুরকে ড্র করা (প্রফেশনাল শ্যাডো সহ গ্লোয়িং কিউব/ক্যারেক্টার)
-        // [যদি আপনি নিজের ফেসের ছবি দিতে চান, তবে নিচের কোড কমেন্ট করে ctx.drawImage() বসাবেন]
-        ctx.save();
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = "#3498db";
-        ctx.fillStyle = player.isSliding ? "#2980b9" : "#3498db";
-        ctx.fillRect(player.x - player.width/2, drawY, player.width, drawHeight);
+    function drawEntities() {
+        // ১. জামিলুর ক্যারেক্টার ড্র
+        ctx.fillStyle = jamilur.color;
+        ctx.fillRect(jamilur.x, jamilur.y, jamilur.width, jamilur.height);
         
-        // নাম টেক্সট স্টাইল
         ctx.fillStyle = "#fff";
-        ctx.font = "bold 14px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("জামিলুর", player.x, drawY - 10);
-        ctx.restore();
+        ctx.font = "bold 12px Arial";
+        ctx.fillText("জামিলুর 🏃‍♂️", jamilur.x - 5, jamilur.y - 8);
 
-        // ২. সামনে চলমান সিয়াম ও মাওয়া (ভিজ্যুয়াল মোটিভেশন)
-        boss.pulse += 0.05;
-        let bossY = boss.y + Math.sin(boss.pulse) * 5;
-        
+        // ২. সিয়াম ও মাওয়া জোড়া (সামনে সামনে থাকবে)
+        runAwayPair.bobAngle += 0.15;
+        let pairBob = Math.sin(runAwayPair.bobAngle) * 4; // একটু আপ-ডাউন ইফেক্ট দৌড়ানোর জন্য
+
         // সিয়াম (ভিলেন)
         ctx.fillStyle = "#e74c3c";
-        ctx.fillRect(boss.x - 20, bossY, 25, 40);
+        ctx.fillRect(runAwayPair.x, runAwayPair.y + pairBob, 35, 60);
         ctx.fillStyle = "#fff";
-        ctx.font = "11px Arial";
-        ctx.fillText("সিয়াম 😈", boss.x - 8, bossY - 5);
+        ctx.fillText("সিয়াম 😈", runAwayPair.x - 5, runAwayPair.y + pairBob - 22);
 
-        // মাওয়া (যাকে নিয়ে পালাচ্ছে)
+        // মাওয়া (যাকে নিয়ে পালাচ্ছে - সিয়ামের কাঁধে/পিঠে)
         ctx.fillStyle = "#e84393";
-        ctx.beginPath();
-        ctx.arc(boss.x + 15, bossY + 15, 10, 0, Math.PI*2);
-        ctx.fill();
+        ctx.fillRect(runAwayPair.x + 5, runAwayPair.y - 20 + pairBob, 25, 25);
         ctx.fillStyle = "#fff";
-        ctx.fillText("মাওয়া 👰", boss.x + 15, bossY - 5);
+        ctx.fillText("মাওয়া 👰", runAwayPair.x + 2, runAwayPair.y + pairBob - 5);
+    }
 
-        // ৩. বাধা (Obstacles) হ্যান্ডলিং
+    function handleObstacles() {
         obstacleTimer++;
-        let spawnRate = Math.max(25, 60 - level * 5);
-        if (obstacleTimer > spawnRate) {
-            let randomLane = Math.floor(Math.random() * 3);
-            let type = Math.random() > 0.4 ? "HIGH" : "LOW"; // দুই ধরণের বাধা (জাম্প বা স্লাইড করার জন্য)
+        // নির্দিষ্ট সময় পর পর বাধা আসবে
+        if (obstacleTimer > Math.max(50, 90 - gameSpeed)) {
+            let type = Math.random() > 0.4 ? "TREE" : "BIRD";
+            let obsY = type === "TREE" ? 340 - 50 : 230; // গাছ মাটিতে, পাখি আকাশে
+            let obsW = type === "TREE" ? 30 : 40;
+            let obsH = type === "TREE" ? 50 : 25;
+
             obstacles.push({
-                lane: randomLane,
-                y: 250, // দিগন্ত থেকে শুরু হবে
-                scale: 0.1,
+                x: canvas.width + 20,
+                y: obsY,
+                width: obsW,
+                height: obsH,
                 type: type,
-                color: type === "HIGH" ? "#ffa502" : "#9b59b6",
-                passed: false
+                color: type === "TREE" ? "#2ecc71" : "#f1c40f"
             });
             obstacleTimer = 0;
         }
 
         for (let i = obstacles.length - 1; i >= 0; i--) {
             let obs = obstacles[i];
-            
-            // ৩ডি পার্সপেক্টিভ মুভমেন্ট স্পিড আপ
-            obs.y += (speed * (obs.y / 200)); 
-            
-            // লেনের ৩ডি পজিশন ক্যালকুলেশন (দিগন্ত থেকে সামনে আসার সাথে সাথে ছড়াবে)
-            let progress = (obs.y - 250) / (canvas.height - 250);
-            let currentLaneX = 240 + (lanes[obs.lane] - 240) * progress;
-            let obsWidth = 30 + 70 * progress;
-            let obsHeight = obs.type === "HIGH" ? (20 + 40 * progress) : (15 + 20 * progress);
+            obs.x -= gameSpeed;
 
-            // বাধা ড্র করা
-            ctx.fillStyle = obs.color;
-            let renderY = obs.y - obsHeight;
-            ctx.fillRect(currentLaneX - obsWidth/2, renderY, obsWidth, obsHeight);
+            // গাছ (Obstacle 1) আঁকা
+            if(obs.type === "TREE") {
+                ctx.fillStyle = "#8e44ad"; // গাছের কান্ড/বাধা
+                ctx.fillRect(obs.x + 10, obs.y + 20, 10, 30);
+                ctx.fillStyle = "#27ae60"; // পাতার অংশ
+                ctx.beginPath();
+                ctx.arc(obs.x + 15, obs.y + 15, 18, 0, Math.PI*2);
+                ctx.fill();
+            } else {
+                // পাখি/উড়ন্ত বাধা (Obstacle 2) আঁকা
+                ctx.fillStyle = obs.color;
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = "#fff";
+                ctx.font = "9px Arial";
+                ctx.fillText("পাখি 🦅", obs.x, obs.y - 5);
+            }
 
-            // বাধার গায়ে ইন্ডিকেটর টেক্সট
-            ctx.fillStyle = "#fff";
-            ctx.font = `bold ${10 + 4*progress}px Arial`;
-            ctx.fillText(obs.type === "HIGH" ? "জাম্প কর!" : "স্লাইড কর!", currentLaneX, renderY + obsHeight/2 + 4);
-
-            // স্ক্রিনের বাইরে গেলে ডিলিট
-            if (obs.y > canvas.height + 50) {
+            // স্ক্রিনের বাইরে গেলে রিমুভ
+            if (obs.x < -50) {
                 obstacles.splice(i, 1);
                 continue;
             }
 
-            // কলিশন বা ধাক্কা লাগার নিখুঁত লজিক
-            if (!obs.passed && obs.y > player.y && obs.y < player.y + player.height) {
-                if (player.lane === obs.lane) {
-                    let hit = false;
-                    
-                    if (obs.type === "HIGH" && !player.isJumping) {
-                        hit = true; // জাম্প না করলে উঁচু বাধায় ধাক্কা খাবে
-                    }
-                    if (obs.type === "LOW" && !player.isSliding) {
-                        hit = true; // স্লাইড না করলে নিচু বাধায় আটকে যাবে
-                    }
-
-                    if (hit) {
-                        lives--;
-                        obs.passed = true;
-                        // স্ক্রিন শেক ইফেক্ট ও কণা নির্গমন
-                        createCrashParticles(player.x, player.y);
-                        if (lives <= 0) {
-                            gameOver(false);
-                            return;
-                        }
-                    }
+            // নিখুঁত কলিশন ডিটেকশন (ধাক্কা লাগা)
+            if (jamilur.x < obs.x + obs.width &&
+                jamilur.x + jamilur.width > obs.x &&
+                jamilur.y < obs.y + obs.height &&
+                jamilur.y + jamilur.height > obs.y) {
+                
+                lives--;
+                obstacles.splice(i, 1);
+                if (lives <= 0) {
+                    triggerGameOver();
                 }
             }
         }
     }
 
-    // ক্র্যাশ পার্টিকেল ইফেক্ট
-    function createCrashParticles(x, y) {
-        for(let i=0; i<15; i++) {
-            particles.push({
-                x: x, y: y,
-                vx: (Math.random() - 0.5) * 10,
-                vy: (Math.random() - 0.5) * 10,
-                life: 20,
-                color: "#ff4757"
-            });
-        }
-    }
-
-    function drawParticles() {
-        for(let i=particles.length-1; i>=0; i--) {
-            let p = particles[i];
-            p.x += p.vx; p.y += p.vy; p.life--;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.x, p.y, 6, 6);
-            if(p.life <= 0) particles.splice(i, 1);
-        }
-    }
-
-    function updateScoreDisplay() {
-        score += Math.floor(speed / 4);
-        document.getElementById("distVal").innerText = score;
+    function updateScore() {
+        score++;
+        document.getElementById("scoreVal").innerText = score;
         document.getElementById("lifeVal").innerText = "❤️".repeat(lives);
-        
-        // লেভেল আপ লজিক
-        level = Math.floor(score / 800) + 1;
-        document.getElementById("levelVal").innerText = `লেভেল: ${level}`;
-        speed = Math.min(maxSpeed, 8 + level * 2);
 
-        // জয়ী হওয়ার শর্ত (৩০০০ মিটার)
-        if (score >= targetDistance) {
-            gameOver(true);
+        // সময়ের সাথে সাথে গতি বাড়বে
+        if (score % 500 === 0) {
+            gameSpeed += 1;
         }
     }
 
-    // মেইন গেম লুপ
-    function animate() {
+    function loop() {
         if (!gameActive) return;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
-        drawRoad();
-        updateAndDrawEntities();
-        drawParticles();
-        updateScoreDisplay();
 
-        requestAnimationFrame(animate);
+        drawBackground();
+        updatePlayer();
+        handleObstacles();
+        drawEntities();
+        updateScore();
+
+        requestAnimationFrame(loop);
     }
 </script>
 
