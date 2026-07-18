@@ -54,6 +54,7 @@
             width: 100%;
             height: 100%;
             display: block;
+            background: #1e293b;
         }
         .mobile-controls {
             display: flex;
@@ -150,9 +151,12 @@
     const canvas = document.getElementById("dinoCanvas");
     const ctx = canvas.getContext("2d");
 
-    // জামিলুরের ফেস ইমেজ লোড করা
+    // ইমেজ লোড করার সেফ মেথড (ভুল পাথ হলেও গেম ক্র্যাশ করবে না)
+    let faceLoaded = false;
     const jamilurFace = new Image();
-    jamilurFace.src = 'jamilur.png'; // গিটহাব বা ফোল্ডারে এই নামে ইমেজটি রাখবেন
+    jamilurFace.src = 'jamilur.png'; 
+    jamilurFace.onload = () => { faceLoaded = true; };
+    jamilurFace.onerror = () => { faceLoaded = false; };
 
     let gameActive = false;
     let score = 0;
@@ -280,8 +284,8 @@
         if(gameActive) bgX += gameSpeed;
     }
 
-    // আপডেটেড মানুষের অবয়ব এবং জামিলুরের জন্য ফেস মাস্কিং ফাংশন
-    function drawHuman(x, y, isDucking, color, name, isRunning, gender = "male", faceImg = null) {
+    // সম্পূর্ণ সুরক্ষিত ক্যারেক্টার রেন্ডারিং (যা কখনই হাইড হবে না)
+    function drawHuman(x, y, isDucking, color, name, isRunning, gender = "male", useFace = false) {
         ctx.save();
         
         let headRadius = 10;
@@ -291,16 +295,17 @@
         let legSwing = isRunning ? Math.sin(animFrame * 0.2) * 12 : 0;
         let armSwing = isRunning ? Math.sin(animFrame * 0.2) * 10 : 0;
 
-        // ১. মাথা অথবা মুখের ছবি হ্যান্ডলিং
-        if (faceImg && faceImg.complete) {
+        // ১. মাথা ড্র করা
+        if (useFace && faceLoaded) {
+            // যদি ইমেজ সফলভাবে লোড হয়ে থাকে তবে গোল ফেস মাস্ক দেখাবে
             ctx.save();
             ctx.beginPath();
             ctx.arc(x + 15, currentY + headRadius, headRadius + 2, 0, Math.PI * 2);
-            ctx.clip(); // মুখটি গোল আকৃতিতে কাটার জন্য
-            ctx.drawImage(faceImg, x + 15 - headRadius - 2, currentY, (headRadius + 2) * 2, (headRadius + 2) * 2);
+            ctx.clip();
+            ctx.drawImage(jamilurFace, x + 15 - headRadius - 2, currentY, (headRadius + 2) * 2, (headRadius + 2) * 2);
             ctx.restore();
         } else {
-            // ছবি লোড না হলে ডিফল্ট কালার মাথা
+            // ইমেজ না থাকলে বা লোড হতে দেরি হলে ব্যাকআপ কালার হেড (যাতে ক্যারেক্টার উধাও না হয়)
             ctx.fillStyle = color;
             ctx.beginPath();
             ctx.arc(x + 15, currentY + headRadius, headRadius, 0, Math.PI * 2);
@@ -315,6 +320,7 @@
         ctx.lineTo(x + 15, currentY + 18 + bodyHeight);
         ctx.stroke();
 
+        // মাওয়ার জামা/ফ্রক ডিটেইল
         if (gender === "female") {
             ctx.fillStyle = color;
             ctx.beginPath();
@@ -325,7 +331,7 @@
             ctx.fill();
         }
 
-        // ৩. হাত
+        // ৩. হাত (রানিং মোশন সহ)
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(x + 15, currentY + 22);
@@ -334,7 +340,7 @@
         ctx.lineTo(x + 15 + 10, currentY + 32 - armSwing);
         ctx.stroke();
 
-        // ৪. পা
+        // ৪. পা (দৌড়ানোর অ্যানিমেশন)
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(x + 15, currentY + 18 + bodyHeight);
@@ -379,16 +385,16 @@
     function drawEntities() {
         if(gameActive) animFrame++;
 
-        // জামিলুর ড্র করা (ফেস ইমেজ সহ)
-        drawHuman(jamilur.x, jamilur.y, jamilur.isDucking, "#00f2fe", "জামিলুর 🏃‍♂️", true, "male", jamilurFace);
+        // জামিলুর ড্র
+        drawHuman(jamilur.x, jamilur.y, jamilur.isDucking, "#00f2fe", "জামিলুর 🏃‍♂️", true, "male", true);
 
         runAwayPair.bobAngle += 0.15;
         let pairBob = Math.sin(runAwayPair.bobAngle) * 3;
 
         // সিয়াম
-        drawHuman(runAwayPair.x, runAwayPair.y + pairBob, false, "#ef4444", "সিয়াম 😈", true, "male");
+        drawHuman(runAwayPair.x, runAwayPair.y + pairBob, false, "#ef4444", "সিয়াম 😈", true, "male", false);
         // মাওয়া
-        drawHuman(runAwayPair.x + 28, runAwayPair.y + pairBob + 5, false, "#ec4899", "মাওয়া 👰", true, "female");
+        drawHuman(runAwayPair.x + 28, runAwayPair.y + pairBob + 5, false, "#ec4899", "মাওয়া 👰", true, "female", false);
     }
 
     function handleObstacles() {
