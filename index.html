@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>জামিলুরের প্রেম উদ্ধার!</title>
+    <style>
+        body {
+            margin: 0;
+            background: #2c3e50;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        h1 { margin-bottom: 10px; color: #e74c3c; text-shadow: 2px 2px #000; }
+        #gameContainer { position: relative; }
+        canvas {
+            background: #34495e;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: block;
+        }
+        .ui-panel {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin-bottom: 10px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.85);
+            padding: 20px 40px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            border: 2px solid #e74c3c;
+        }
+        button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        button:hover { background: #2ecc71; }
+    </style>
+</head>
+<body>
+
+    <h1>মাওয়াকে বাঁচাও! (জামিলুরের মিশন)</h1>
+    
+    <div class="ui-panel">
+        <div id="levelDisplay">লেভেল: 1</div>
+        <div id="lifeDisplay">জীবন: ❤️❤️❤️</div>
+    </div>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="400"></canvas>
+        <div id="message">
+            <h2 id="msgText">লেভেল পার!</h2>
+            <button id="msgBtn" onclick="nextAction()">পরবর্তী লেভেল</button>
+        </div>
+    </div>
+
+    <p style="margin-top: 15px; color: #bdc3c7;">কিবোর্ডের Arrow Keys দিয়ে জামিলুরকে নিয়ন্ত্রণ করুন। সিয়ামের বাধা এড়িয়ে মাওয়ার কাছে পৌঁছান!</p>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const msgBox = document.getElementById("message");
+        const msgText = document.getElementById("msgText");
+        const msgBtn = document.getElementById("msgBtn");
+
+        // গেম স্টেট
+        let currentLevel = 1;
+        let lives = 3;
+        let gameOver = false;
+        let levelWon = false;
+        let gameFinished = false;
+
+        // প্লেয়ার (জামিলুর)
+        const jamilur = {
+            x: 50,
+            y: 200,
+            size: 30,
+            speed: 5,
+            color: "#3498db"
+        };
+
+        // ভিলেন ও টার্গেট (সিয়াম ও মাওয়া)
+        const siam = {
+            x: 720,
+            y: 180,
+            width: 40,
+            height: 60,
+            speed: 2,
+            direction: 1,
+            color: "#e74c3c"
+        };
+
+        const mawa = {
+            x: 765,
+            y: 200,
+            size: 20,
+            color: "#e84393"
+        };
+
+        // বাধা (Obstacles)
+        let obstacles = [];
+        let spawnTimer = 0;
+
+        // কিবোর্ড ইনপুট
+        const keys = {};
+        window.addEventListener("keydown", e => keys[e.code] = true);
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        function updateUI() {
+            document.getElementById("levelDisplay").innerText = `লেভেল: ${currentLevel}`;
+            document.getElementById("lifeDisplay").innerText = `জীবন: ` + "❤️".repeat(lives);
+        }
+
+        function resetLevel() {
+            jamilur.x = 50;
+            jamilur.y = 200;
+            obstacles = [];
+            gameOver = false;
+            levelWon = false;
+            msgBox.style.display = "none";
+            
+            // লেভেল অনুযায়ী সিয়ামের স্পিড বৃদ্ধি
+            siam.speed = 1 + currentLevel * 1.5;
+        }
+
+        function spawnObstacle() {
+            // সিয়ামের কাছ থেকে বাধা তৈরি হবে
+            obstacles.push({
+                x: siam.x,
+                y: siam.y + 20,
+                radius: 8,
+                speed: 4 + currentLevel * 1.5,
+                color: "#f1c40f"
+            });
+        }
+
+        function update() {
+            if (gameOver || levelWon || gameFinished) return;
+
+            // জামিলুর মুভমেন্ট
+            if (keys["ArrowUp"] && jamilur.y > 0) jamilur.y -= jamilur.speed;
+            if (keys["ArrowDown"] && jamilur.y < canvas.height - jamilur.size) jamilur.y += jamilur.speed;
+            if (keys["ArrowLeft"] && jamilur.x > 0) jamilur.x -= jamilur.speed;
+            if (keys["ArrowRight"] && jamilur.x < canvas.width - jamilur.size) jamilur.x += jamilur.speed;
+
+            // সিয়াম (এবং মাওয়া) এর মুভমেন্ট - ওপর নিচে নামবে ও উঠবে
+            siam.y += siam.speed * siam.direction;
+            if (siam.y <= 0 || siam.y >= canvas.height - siam.height) {
+                siam.direction *= -1;
+            }
+            mawa.y = siam.y + 20; // মাওয়া সিয়ামের সাথেই থাকবে
+
+            // বাধা তৈরি (স্পন)
+            spawnTimer++;
+            let spawnRate = Math.max(20, 50 - currentLevel * 10);
+            if (spawnTimer > spawnRate) {
+                spawnObstacle();
+                spawnTimer = 0;
+            }
+
+            // বাধাগুলোর মুভমেন্ট ও কলিশন চেক
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.x -= obs.speed; // বাম দিকে যাবে
+
+                // স্ক্রিনের বাইরে গেলে ডিলিট
+                if (obs.x < 0) {
+                    obstacles.splice(i, 1);
+                    continue;
+                }
+
+                // জামিলুরের সাথে বাধা লাগলে
+                if (obs.x > jamilur.x && obs.x < jamilur.x + jamilur.size &&
+                    obs.y > jamilur.y && obs.y < jamilur.y + jamilur.size) {
+                    
+                    lives--;
+                    updateUI();
+                    obstacles.splice(i, 1);
+
+                    if (lives <= 0) {
+                        gameOver = true;
+                        showScreen("গেম ওভার! সিয়াম মাওয়াকে নিয়ে পালিয়ে গেল।", "আবার চেষ্টা করুন");
+                    }
+                }
+            }
+
+            // জামিলুর মাওয়ার কাছে পৌঁছালে (Win Condition)
+            if (jamilur.x + jamilur.size >= siam.x) {
+                if (currentLevel < 3) {
+                    levelWon = true;
+                    showScreen(`লেভেল ${currentLevel} পার করেছেন! সিয়াম আরও দ্রুত পালাচ্ছে!`, "পরবর্তী লেভেল");
+                } else {
+                    gameFinished = true;
+                    showScreen("অভিনন্দন! জামিলুর সিয়ামকে হারিয়ে মাওয়াকে উদ্ধার করেছে! ❤️👩‍❤️‍👨", "আবার খেলুন");
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // জামিলুর (নীল স্কয়ার - বা টেক্সট)
+            ctx.fillStyle = jamilur.color;
+            ctx.fillRect(jamilur.x, jamilur.y, jamilur.size, jamilur.size);
+            ctx.fillStyle = "#fff";
+            ctx.font = "12px Arial";
+            ctx.fillText("জামিলুর", jamilur.x - 5, jamilur.y - 5);
+
+            // সিয়াম (লাল রেক্ট্যাঙ্গেল)
+            ctx.fillStyle = siam.color;
+            ctx.fillRect(siam.x, siam.y, siam.width, siam.height);
+            ctx.fillStyle = "#fff";
+            ctx.fillText("সিয়াম 😈", siam.x - 5, siam.y - 5);
+
+            // মাওয়া (গোলাপি সার্কেল)
+            ctx.beginPath();
+            ctx.arc(mawa.x, mawa.y, mawa.size, 0, Math.PI * 2);
+            ctx.fillStyle = mawa.color;
+            ctx.fill();
+            ctx.closePath();
+            ctx.fillStyle = "#fff";
+            ctx.fillText("মাওয়া 👰", mawa.x - 15, mawa.y - 25);
+
+            // বাধা সমূহ
+            obstacles.forEach(obs => {
+                ctx.beginPath();
+                ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                ctx.fillStyle = obs.color;
+                ctx.fill();
+                ctx.closePath();
+            });
+        }
+
+        function showScreen(text, btnText) {
+            msgText.innerText = text;
+            msgBtn.innerText = btnText;
+            msgBox.style.display = "block";
+        }
+
+        function nextAction() {
+            if (gameOver) {
+                lives = 3;
+                currentLevel = 1;
+                updateUI();
+                resetLevel();
+            } else if (levelWon) {
+                currentLevel++;
+                updateUI();
+                resetLevel();
+            } else if (gameFinished) {
+                lives = 3;
+                currentLevel = 1;
+                gameFinished = false;
+                updateUI();
+                resetLevel();
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        updateUI();
+        resetLevel();
+        gameLoop();
+    </script>
+</body>
+</html>
